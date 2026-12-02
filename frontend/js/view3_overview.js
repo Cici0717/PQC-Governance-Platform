@@ -26,20 +26,25 @@ window.renderView3Overview = function () {
     { label: '密码与传输依赖库', val: K.crypto_libs_total, sub: `生产使用 ${K.crypto_libs_prod} 个 · 仅测试 ${K.crypto_libs_total - K.crypto_libs_prod} 个`, color: '#059669' },
     { label: '静态扫描盲区核查项', val: K.blind_spots_count, sub: `显式标为 UNKNOWN_STATIC 待运维确认`, color: '#7c3aed' },
   ]
-    .map((c) => `<div class="kpi-card"><div class="kpi-label">${c.label}</div><div class="kpi-val" style="color:${c.color}">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`)
+    .map((c) => `<div class="kpi-card" style="--kpi-accent:${c.color}"><div class="kpi-label">${c.label}</div><div class="kpi-val" style="color:${c.color}">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`)
     .join('');
 
-  // Dynamic Executive Conclusions (LLM or Rule Engine)
+  // Dynamic Executive Conclusions (Executive white card + 4px accent bar + numbered badge)
   const toneColor = { green: '#065f46', blue: '#1e40af', amber: '#92400e', red: '#991b1b' };
   const conclusions = risk.executive_conclusions || [];
   document.getElementById('v3ConclusionsGrid').innerHTML = conclusions
     .map(
-      (c) => `<div class="callout callout-${esc(c.tone || 'blue')}">
-        <div class="callout-title" style="color:${toneColor[c.tone] || '#1e40af'};display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <span>${esc(c.title)}</span>
-          <span class="pill ${c.generated_by === 'llm' ? 'pill-purple' : 'pill-gray'}" style="font-size:10px;">${c.generated_by === 'llm' ? 'AI 研判' : '规则实证'}</span>
+      (c, idx) => `<div class="exec-card tone-${esc(c.tone || 'blue')}">
+        <div>
+          <div class="exec-head">
+            <div style="display:flex;align-items:flex-start;font-size:13.5px;font-weight:700;color:${toneColor[c.tone] || '#1e40af'};line-height:1.4;">
+              <span class="exec-num">0${idx + 1}</span>
+              <span>${esc(c.title)}</span>
+            </div>
+            <span class="pill ${c.generated_by === 'llm' ? 'pill-purple' : 'pill-gray'}" style="font-size:10px;">${c.generated_by === 'llm' ? 'AI 研判' : '规则实证'}</span>
+          </div>
+          <div class="callout-body">${esc(c.body)}</div>
         </div>
-        <div class="callout-body">${esc(c.body)}</div>
         <div class="evidence-chain"><strong>推导依据：</strong>${esc(c.evidence_chain || '')}</div>
       </div>`
     )

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PQC 抗量子密码资产治理与迁移评估平台 v3.0</title>
-  <link rel="stylesheet" href="./styles.css?v=3.4" />
+  <link rel="stylesheet" href="./styles.css?v=3.8" />
 </head>
 <body>
 
@@ -126,6 +126,7 @@
         </div>
 
         <div class="kpi-grid" id="pfKpis"></div>
+        <div class="posture-strip" id="pfPostureStrip" style="display:none;"></div>
 
         <div class="card">
           <div class="card-title">纳管系统 PQC 风险分档与使能就绪对比（对齐欧盟三档与美国 2030/2031 双线）</div>
@@ -528,7 +529,7 @@
               <select class="select" id="invSrcFilter"><option value="ALL">全部来源</option><option value="JAVA_SOURCE">Java 生产源码</option><option value="RUNTIME_CONFIG">生产运行配置</option><option value="KEYSTORE_JKS">内嵌密钥库</option></select>
               <span id="invCountBadge" class="pill pill-gray"></span>
             </div>
-            <div class="table-wrap"><table class="table-fixed"><colgroup><col style="width:13%;"><col style="width:17%;"><col style="width:9%;"><col style="width:13%;"><col style="width:24%;"><col style="width:24%;"></colgroup><thead><tr><th>编号 / 组件</th><th>算法族 & OID</th><th>脆弱性</th><th>域 & 归因层</th><th>源码 / 配置文件定位（精确行号）</th><th>代码 / 配置片段（点击展开）</th></tr></thead><tbody id="invTableBody"></tbody></table></div>
+            <div class="table-wrap table-scroll"><table class="table-fixed"><colgroup><col style="width:13%;"><col style="width:17%;"><col style="width:9%;"><col style="width:13%;"><col style="width:24%;"><col style="width:24%;"></colgroup><thead><tr><th>编号 / 组件</th><th>算法族 & OID</th><th>脆弱性</th><th>域 & 归因层</th><th>源码 / 配置文件定位（精确行号）</th><th>代码 / 配置片段（点击展开）</th></tr></thead><tbody id="invTableBody"></tbody></table></div>
           </div>
 
           <div class="tab-pane" id="v5t2">
@@ -537,7 +538,7 @@
               <select class="select" id="apSevFilter"><option value="ALL">全部严重级别</option><option value="CRITICAL">CRITICAL (TLS 绕过)</option><option value="HIGH">HIGH (列宽/弱算法/密钥库)</option><option value="MEDIUM">MEDIUM (硬编码/固定参数)</option></select>
               <span id="apCountBadge" class="pill pill-gray"></span>
             </div>
-            <div class="table-wrap"><table class="table-fixed"><colgroup><col style="width:11%;"><col style="width:8%;"><col style="width:23%;"><col style="width:23%;"><col style="width:35%;"></colgroup><thead><tr><th>级别 / 编号</th><th>图组件</th><th>反模式编码</th><th>文件定位</th><th>风险说明与代码/表结构证据（点击展开）</th></tr></thead><tbody id="apTableBody"></tbody></table></div>
+            <div class="table-wrap table-scroll"><table class="table-fixed"><colgroup><col style="width:11%;"><col style="width:8%;"><col style="width:23%;"><col style="width:23%;"><col style="width:35%;"></colgroup><thead><tr><th>级别 / 编号</th><th>图组件</th><th>反模式编码</th><th>文件定位</th><th>风险说明与代码/表结构证据（点击展开）</th></tr></thead><tbody id="apTableBody"></tbody></table></div>
           </div>
 
           <div class="tab-pane" id="v5t3">
@@ -552,12 +553,12 @@
 
   <script src="./js/api_client.js?v=3.1"></script>
   <script src="./js/data_adapter.js?v=3.4"></script>
-  <script src="./js/view0_portfolio.js?v=3.7"></script>
-  <script src="./js/view0_projects.js?v=3.1"></script>
-  <script src="./js/view0_settings.js?v=3.7"></script>
-  <script src="./js/view1_system.js?v=3.1"></script>
-  <script src="./js/view2_rules.js?v=3.1"></script>
-  <script src="./js/view3_overview.js?v=3.1"></script>
+  <script src="./js/view0_portfolio.js?v=3.8"></script>
+  <script src="./js/view0_projects.js?v=3.8"></script>
+  <script src="./js/view0_settings.js?v=3.8"></script>
+  <script src="./js/view1_system.js?v=3.8"></script>
+  <script src="./js/view2_rules.js?v=3.8"></script>
+  <script src="./js/view3_overview.js?v=3.8"></script>
   <script src="./js/view4_graph.js?v=3.1"></script>
   <script src="./js/view5_evidence.js?v=3.1"></script>
   <script>

@@ -5,10 +5,10 @@ window.initView0Portfolio = function () {
   const { esc, hooks, openProject, switchView } = window.PqcApp;
 
   const statusPill = (st) => {
-    if (st === 'COMPLETED') return '<span class="pill pill-green">已完成</span>';
-    if (st === 'SCANNING') return '<span class="pill pill-blue">扫描中</span>';
-    if (st === 'AI_REVIEWING') return '<span class="pill pill-purple">AI 复核中</span>';
-    if (st === 'FAILED') return '<span class="pill pill-red">失败</span>';
+    if (st === 'COMPLETED') return '<span class="pill pill-green"><span class="status-dot"></span>已完成</span>';
+    if (st === 'SCANNING') return '<span class="pill pill-blue"><span class="status-dot pulsing"></span>扫描中</span>';
+    if (st === 'AI_REVIEWING') return '<span class="pill pill-purple"><span class="status-dot pulsing"></span>AI 复核中</span>';
+    if (st === 'FAILED') return '<span class="pill pill-red"><span class="status-dot"></span>失败</span>';
     return '<span class="pill pill-gray">待扫描</span>';
   };
 
@@ -23,8 +23,31 @@ window.initView0Portfolio = function () {
         { label: '累计密码发现证据', val: data.total_findings, sub: `入图资产 ${data.total_in_graph_assets.toLocaleString()} · 经典 ${data.total_findings - data.total_quantum_vulnerable} 条`, color: '#059669' },
         { label: '敏捷性反模式与列宽', val: data.total_antipatterns, sub: `含 ${data.total_critical_antipatterns} 处 CRITICAL 绕过`, color: '#d97706' },
       ]
-        .map((c) => `<div class="kpi-card"><div class="kpi-label">${c.label}</div><div class="kpi-val" style="color:${c.color}">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`)
+        .map((c) => `<div class="kpi-card" style="--kpi-accent:${c.color}"><div class="kpi-label">${c.label}</div><div class="kpi-val" style="color:${c.color}">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`)
         .join('');
+
+      // Global Quantum-Vulnerable vs Classic Posture Strip
+      const postureEl = document.getElementById('pfPostureStrip');
+      if (postureEl && data.total_findings > 0) {
+        const qvPct = ((data.total_quantum_vulnerable / data.total_findings) * 100).toFixed(1);
+        const clCnt = data.total_findings - data.total_quantum_vulnerable;
+        const clPct = (100 - parseFloat(qvPct)).toFixed(1);
+        postureEl.style.display = 'block';
+        postureEl.innerHTML = `
+          <div class="posture-head">
+            <strong>全行量子脆弱态势总占比（跨 ${data.completed_projects} 个已完成项目，共 ${data.total_findings} 条实证发现）</strong>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;">
+              <span><span class="dot" style="background:#dc2626;"></span>量子脆弱（须替换 PQC）：<strong style="color:#b91c1c;">${data.total_quantum_vulnerable} 条 (${qvPct}%)</strong></span>
+              <span><span class="dot" style="background:#0ea5e9;"></span>经典抗量子（核查强度/模式）：<strong style="color:#0369a1;">${clCnt} 条 (${clPct}%)</strong></span>
+            </div>
+          </div>
+          <div class="posture-track">
+            <div class="posture-seg-qv" style="width:${qvPct}%;" title="量子脆弱: ${data.total_quantum_vulnerable} (${qvPct}%)"></div>
+            <div class="posture-seg-cl" style="width:${clPct}%;" title="经典抗量子: ${clCnt} (${clPct}%)"></div>
+          </div>`;
+      } else if (postureEl) {
+        postureEl.style.display = 'none';
+      }
 
       // Project Comparison Table (EU Tier + JDK Enabling Readiness + 2030/2031 Deadlines)
       const tbody = document.getElementById('pfProjectTableBody');
@@ -60,21 +83,23 @@ window.initView0Portfolio = function () {
         tbody.querySelectorAll('.pf-manage-btn').forEach((b) => b.addEventListener('click', () => switchView('v0_projects')));
       }
 
-      // Global Algorithm Distribution Bars
+      // Global Algorithm Distribution Bars (5 Standard Primitives with percentage)
       const algos = data.global_algo_stats || [];
       const maxA = Math.max(...algos.map((a) => a.total), 1);
+      const sumA = Math.max(algos.reduce((s, a) => s + a.total, 0), 1);
       document.getElementById('pfAlgoBars').innerHTML = algos.length
         ? algos
-            .map(
-              (a) => `<div class="bar-row">
+            .map((a) => {
+              const pct = ((a.total / sumA) * 100).toFixed(0);
+              return `<div class="bar-row bar-row-wide" title="${esc(a.family)}：共 ${a.total} 条（量子脆弱 ${a.qv} / 经典 ${a.classic}，占比 ${pct}%）">
                 <div class="bar-name">${esc(a.family)}</div>
                 <div class="bar-track">
                   <div class="bar-fill" style="width:${((a.qv / maxA) * 100).toFixed(1)}%;background:#dc2626;" title="量子脆弱: ${a.qv}"></div>
                   <div class="bar-fill" style="width:${((a.classic / maxA) * 100).toFixed(1)}%;background:#0ea5e9;" title="经典: ${a.classic}"></div>
                 </div>
-                <div class="bar-num">${a.total}</div>
-              </div>`
-            )
+                <div class="bar-num">${a.total} <span style="font-weight:500;color:#64748b;font-size:11px;">(${pct}%)</span></div>
+              </div>`;
+            })
             .join('')
         : '<div style="color:#64748b;font-size:12.5px;">暂无已完成的扫描算法统计。</div>';
 

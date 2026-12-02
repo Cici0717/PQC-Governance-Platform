@@ -7,10 +7,10 @@ window.initView0Projects = function () {
   let openLogIds = new Set();
 
   const statusPill = (st) => {
-    if (st === 'COMPLETED') return '<span class="pill pill-green">已完成</span>';
-    if (st === 'SCANNING') return '<span class="pill pill-blue">静态扫描中...</span>';
-    if (st === 'AI_REVIEWING') return '<span class="pill pill-purple">AI 复核中...</span>';
-    if (st === 'FAILED') return '<span class="pill pill-red">扫描失败</span>';
+    if (st === 'COMPLETED') return '<span class="pill pill-green"><span class="status-dot"></span>已完成</span>';
+    if (st === 'SCANNING') return '<span class="pill pill-blue"><span class="status-dot pulsing"></span>静态扫描中...</span>';
+    if (st === 'AI_REVIEWING') return '<span class="pill pill-purple"><span class="status-dot pulsing"></span>AI 复核中...</span>';
+    if (st === 'FAILED') return '<span class="pill pill-red"><span class="status-dot"></span>扫描失败</span>';
     return '<span class="pill pill-gray">待扫描</span>';
   };
 
