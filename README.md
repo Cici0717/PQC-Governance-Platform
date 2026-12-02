@@ -1,5 +1,7 @@
 # PQC 抗量子密码资产治理与迁移评估平台 (PQC Governance Platform)
 
+> **在线只读演示页（GitHub Pages · Apache Fineract 1.16.1 实证看板）**：https://cici0717.github.io/PQC-Governance-Platform/
+
 面向银行与企业级 Java 生态系统的**多项目抗量子密码（Post-Quantum Cryptography, PQC）静态资产发现、依赖图建模、量子风险评估、AI 语义复核与可视化治理平台**。
 
 本平台由前期针对 Apache Fineract `1.16.1` 的纯静态分析原型演进而来，现已全面升级为**通用多项目、前后端分离、数据契约驱动（Schema-First）、支持开源大模型（DeepSeek / Qwen / Ollama）接入**的真实可运行系统。
