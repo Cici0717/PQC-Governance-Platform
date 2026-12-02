@@ -99,6 +99,21 @@ python -B run.py
 - **平台 Web 控制台**：`http://127.0.0.1:8080`
 - **自动 OpenAPI 接口文档（Swagger UI）**：`http://127.0.0.1:8080/docs`
 
+### 3. 一键部署全功能在线版（前后端完整运行，支持上传 ZIP 扫描与 AI 调用）
+
+本仓库已内置生产级 `Dockerfile`、`render.yaml` 与可移植基线数据包 `seed_data/fineract_1161.json.gz`（启动自动预置 Apache Fineract 1.16.1），并启用 `PUBLIC_DEMO_MODE=1` 保障公网安全（禁用服务器本地目录探测，仅开放 `.zip` 上传扫描）：
+
+- **方式 A：Render.com 一键部署（免费层，推荐）**
+  - 直接点击或访问：https://render.com/deploy?repo=https://github.com/Cici0717/PQC-Governance-Platform
+  - 使用 GitHub 登录 Render 后点击 **Apply**，等待 2 分钟构建完成即可获得永久公网 HTTPS 地址。
+- **方式 B：Hugging Face Spaces 部署（免费 2 核 16G Docker）**
+  - 在 Hugging Face 新建一个 **Docker** 类型 Space，直接导入本 GitHub 仓库即可（已默认监听 `7860` 端口）。
+- **方式 C：任意云服务器 Docker 一键启动**
+  ```bash
+  docker build -t pqc-platform .
+  docker run -d -p 8080:7860 --name pqc-platform pqc-platform
+  ```
+
 ---
 
 ## 四、主要 REST API 清单

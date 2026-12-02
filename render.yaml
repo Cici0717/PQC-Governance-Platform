@@ -1,0 +1,12 @@
+# Render.com One-Click Blueprint (Free Tier Full-Stack FastAPI + Frontend)
+services:
+  - type: web
+    name: pqc-governance-platform
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PUBLIC_DEMO_MODE
+        value: "1"
+      - key: PORT
+        value: "10000"

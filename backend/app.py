@@ -6,6 +6,7 @@ Serves both REST APIs (`/api/*`) and the zero-build modular frontend (`frontend/
 from __future__ import annotations
 
 import collections
+import os
 import pathlib
 import threading
 import urllib.parse
@@ -240,6 +241,11 @@ def api_list_projects() -> List[ProjectSummary]:
 
 @app.post("/api/projects/local", response_model=ProjectSummary)
 def api_create_local_project(req: ProjectCreateLocal) -> ProjectSummary:
+    if os.environ.get("PUBLIC_DEMO_MODE") == "1":
+        raise HTTPException(
+            status_code=403,
+            detail="当前为公网在线演示模式，为保障服务器安全已禁用本机目录读取，请使用右侧「上传 .zip 源码包」功能。",
+        )
     src = pathlib.Path(req.source_path.strip())
     if not src.exists() or not src.is_dir():
         raise HTTPException(status_code=400, detail=f"本机目录不存在或不可访问：{src}")
