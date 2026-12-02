@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PQC 抗量子密码资产治理与迁移评估平台 v3.0</title>
+  <link rel="stylesheet" href="./styles.css?v=3.4" />
+</head>
+<body>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">PQ</div>
+      <div class="brand-text">
+        <div class="brand-title">PQC 治理平台 v3.0</div>
+        <div class="brand-sub">多项目抗量子密码评估</div>
+      </div>
+      <button class="sidebar-toggle-btn" id="toggleSidebarBtn" type="button" title="收起侧栏">«</button>
+    </div>
+
+    <div class="nav-hint platform-only">平台总控中心</div>
+    <nav class="nav platform-only">
+      <div class="nav-item active" data-view="v0_portfolio" title="全局态势总览">
+        <span class="nav-num">总览</span>
+        <div>
+          <div class="nav-label">全局态势总览</div>
+          <div class="nav-desc">跨项目风险对比与算法总览</div>
+        </div>
+      </div>
+      <div class="nav-item" data-view="v0_projects" title="项目管理与扫描">
+        <span class="nav-num">项目</span>
+        <div>
+          <div class="nav-label">项目管理与扫描</div>
+          <div class="nav-desc">本地/ZIP 导入、进度与报告</div>
+        </div>
+      </div>
+      <div class="nav-item" data-view="v0_settings" title="AI 模型与接口配置">
+        <span class="nav-num">AI</span>
+        <div>
+          <div class="nav-label">AI 模型与接口配置</div>
+          <div class="nav-desc">DeepSeek / Qwen / Ollama</div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-proj-box platform-only">
+      <label for="sidebarProjectSelect">当前评估项目（切换 01→05 视图）</label>
+      <select class="sidebar-proj-select" id="sidebarProjectSelect">
+        <option value="">加载中...</option>
+      </select>
+    </div>
+
+    <div class="nav-hint">单项目评估看板 (01 → 05)</div>
+    <nav class="nav">
+      <div class="nav-item project-nav-item" data-view="v1" title="01｜目标系统画像">
+        <span class="nav-num">01</span>
+        <div>
+          <div class="nav-label">目标系统画像</div>
+          <div class="nav-desc">业务域下钻、热力图与模块</div>
+        </div>
+      </div>
+      <div class="nav-item project-nav-item" data-view="v2" title="02｜评估流程与规则配置">
+        <span class="nav-num">02</span>
+        <div>
+          <div class="nav-label">评估流程与规则配置</div>
+          <div class="nav-desc">标准依据与核心术语速查</div>
+        </div>
+      </div>
+      <div class="nav-item project-nav-item" data-view="v3" title="03｜密码资产与风险总览">
+        <span class="nav-num">03</span>
+        <div>
+          <div class="nav-label">密码资产与风险总览</div>
+          <div class="nav-desc">动态结论、指标与十年路线</div>
+        </div>
+      </div>
+      <div class="nav-item project-nav-item" data-view="v4" title="04｜架构依赖与迁移规划">
+        <span class="nav-num">04</span>
+        <div>
+          <div class="nav-label">架构依赖与迁移规划</div>
+          <div class="nav-desc">动态拓扑、GC 清单与依赖库</div>
+        </div>
+      </div>
+      <div class="nav-item project-nav-item" data-view="v5" title="05｜源码证据与扫描盲区">
+        <span class="nav-num">05</span>
+        <div>
+          <div class="nav-label">源码证据与扫描盲区</div>
+          <div class="nav-desc">行号台账、反模式与盲区表</div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div>标准依据：<code>NIST FIPS 203/204/205</code></div>
+      <div>建模规范：<code>ETSI TR 104 016</code></div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>PQC 治理平台</span> / <strong id="topbarProjectName">平台总控台</strong>
+        <span id="topbarBadges" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="topbarExportGroup" class="platform-only" style="display:none;gap:6px;">
+          <button class="btn btn-sm" id="topExportMdBtn">导出 Markdown 报告</button>
+          <button class="btn btn-sm" id="topExportHtmlBtn">导出离线 HTML</button>
+        </span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ==================== PLATFORM VIEW 00-A: GLOBAL PORTFOLIO ==================== -->
+      <section class="view active platform-only" id="v0_portfolio">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">全局抗量子密码态势总览（Portfolio Overview）</h1>
+            <p class="page-sub">跨全部纳管系统的宏观风险监控、量子脆弱算法分布与扫描任务动态；点击任意已完成项目即可进入 01→05 深度看板。</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" id="pfRefreshBtn">刷新数据</button>
+            <button class="btn btn-primary" id="pfGoNewProjectBtn">+ 导入 / 扫描新项目</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="pfKpis"></div>
+
+        <div class="card">
+          <div class="card-title">纳管系统 PQC 风险分档与使能就绪对比（对齐欧盟三档与美国 2030/2031 双线）</div>
+          <div class="card-sub">严格遵循手册 5.4.8 三步分离原则：分列展示“使能底座就绪度（JDK 24/25）”与“2030 KEM / 2031 签名死线组件数”及欧盟最高风险档位。</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>项目名称</th><th>状态</th><th>使能底座就绪度</th><th>入图资产</th><th>发现 / 脆弱</th><th>2030 KEM / 2031 签名</th><th>欧盟最高风险档</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="pfProjectTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">全行跨项目 5 大标准密码原语族分布（NIST IR 8547 × CycloneDX 1.6）</div>
+            <div class="card-sub"><span style="color:#dc2626;font-weight:700;">■ 红色</span> 为量子脆弱公钥原语（密钥建立/数字签名），<span style="color:#0ea5e9;font-weight:700;">■ 蓝色</span> 为经典抗量子原语（对称/杂凑/KDF）。</div>
+            <div class="bar-list" id="pfAlgoBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">最近扫描与评估动态</div>
+            <div class="card-sub">实时跟踪各项目的静态扫描与开源大模型语义复核状态。</div>
+            <div id="pfRecentList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PLATFORM VIEW 00-B: PROJECT MANAGEMENT ==================== -->
+      <section class="view platform-only" id="v0_projects">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">项目管理与自动化扫描中心</h1>
+            <p class="page-sub">支持直接扫描本机代码目录或上传 .zip 源码包；后台异步执行静态发现 + AI 语义复核，完成后可直接进入看板或导出报告。</p>
+          </div>
+          <button class="btn" id="projRefreshBtn">刷新状态</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">方式一：导入本机项目目录</div>
+            <div class="card-sub">零拷贝直接只读扫描本机源码目录（绝不修改目标仓库中的任何文件）。</div>
+            <form id="localProjectForm">
+              <div class="form-group">
+                <label>项目名称 *</label>
+                <input class="input" id="localProjName" required placeholder="例如：核心信贷网关 v2.4" />
+              </div>
+              <div class="form-group">
+                <label>本机源码目录绝对路径 *</label>
+                <input class="input" id="localProjPath" required placeholder="例如：D:\100Project\Code\my-spring-app" />
+              </div>
+              <div class="form-group">
+                <label>项目备注（可选）</label>
+                <input class="input" id="localProjDesc" placeholder="简要说明系统业务用途" />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="localProjUseAi" checked /> 启用已配置的 AI 大模型生成动态研判结论（未配置时自动降级规则引擎）
+                </label>
+                <button type="submit" class="btn btn-primary">创建并立即扫描</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">方式二：上传源码压缩包（.zip）</div>
+            <div class="card-sub">上传项目源码 .zip 包，平台自动在隔离目录解压并触发全量 PQC 扫描。</div>
+            <form id="zipProjectForm">
+              <div class="form-group">
+                <label>项目名称 *</label>
+                <input class="input" id="zipProjName" required placeholder="例如：支付清算微服务 Demo" />
+              </div>
+              <div class="form-group">
+                <label>选择 .zip 源码压缩包 *</label>
+                <input class="input" type="file" id="zipProjFile" accept=".zip" required />
+              </div>
+              <div class="form-group">
+                <label>项目备注（可选）</label>
+                <input class="input" id="zipProjDesc" placeholder="简要说明系统业务用途" />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="zipProjUseAi" checked /> 启用 AI 大模型语义复核
+                </label>
+                <button type="submit" class="btn btn-primary">上传并立即扫描</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">已纳管项目清单与扫描任务状态</div>
+          <div class="card-sub">扫描进行中会自动刷新进度条；完成后点击“进入看板”查看 01→05 视图，或一键导出 Markdown / 单文件离线 HTML 报告。</div>
+          <div class="table-wrap" id="projListWrap"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PLATFORM VIEW 00-C: LLM SETTINGS ==================== -->
+      <section class="view platform-only" id="v0_settings">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">开源大模型（Qwen / DeepSeek / Ollama）接口配置</h1>
+            <p class="page-sub">统一兼容 OpenAI `/v1/chat/completions` 协议；用于扫描后的语义复核与动态研判结论生成，未启用时自动回退规则引擎。</p>
+          </div>
+          <span class="pill pill-gray" id="llmStatusBadge">加载中...</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">快捷厂商模板（点击一键填充 Base URL 与推荐模型）</div>
+          <div class="card-sub">支持 DeepSeek 官方 API、通义千问 Qwen（阿里云百炼 DashScope 兼容模式）、本地私有化 Ollama 及自定义 vLLM 接口。</div>
+          <div class="preset-grid" id="llmPresetGrid"></div>
+
+          <form id="llmConfigForm">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>服务商类型</label>
+                <select class="select" id="llmProvider">
+                  <option value="deepseek">DeepSeek 官方 API</option>
+                  <option value="qwen">通义千问 Qwen (DashScope 兼容)</option>
+                  <option value="ollama">本地 Ollama (离线私有化)</option>
+                  <option value="custom">自定义 OpenAI 兼容接口</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>模型名称（Model Name）</label>
+                <input class="input" id="llmModelName" required placeholder="deepseek-chat / qwen-plus / qwen2.5:14b" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>接口地址（Base URL）</label>
+                <input class="input" id="llmBaseUrl" required placeholder="https://api.deepseek.com/v1" />
+              </div>
+              <div class="form-group">
+                <label>API Key（保存在本机 SQLite，界面脱敏展示）</label>
+                <input class="input" type="password" id="llmApiKey" placeholder="请输入 API Key（本地 Ollama 可留空）" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>采样温度（Temperature，推荐 0.1~0.3 保持严谨）</label>
+                <input class="input" type="number" step="0.1" min="0" max="1" id="llmTemp" value="0.2" />
+              </div>
+              <div class="form-group">
+                <label>超时时间（秒）</label>
+                <input class="input" type="number" min="5" max="180" id="llmTimeout" value="30" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;">
+              <label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="llmEnabled" /> 在后续项目扫描中启用 AI 大模型语义增强与动态结论生成
+              </label>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn" id="llmTestBtn">测试接口连通性</button>
+                <button type="submit" class="btn btn-primary">保存配置</button>
+              </div>
+            </div>
+          </form>
+          <div id="llmTestResult" style="display:none;margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PROJECT VIEW 01 ==================== -->
+      <section class="view" id="v1">
+        <div class="page-header" style="margin-bottom:10px;">
+          <div>
+            <h1 class="page-title" id="v1ProjectTitle">01｜目标系统画像</h1>
+            <p class="page-sub" id="v1ProjectSub"></p>
+          </div>
+          <span class="pill pill-gray" id="v1CommitBadge"></span>
+        </div>
+
+        <div class="kpi-grid kpi-compact" id="v1Kpis"></div>
+
+        <div class="card" style="padding:14px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <div class="card-title" style="margin-bottom:0;">一、业务域/模块分组逐层下钻矩形树图（L1 → L2 → 代码包）</div>
+            <div class="inline-legend">
+              <span><strong>面积</strong>=文件数</span><span style="color:#cbd5e1;">|</span>
+              <span><strong>颜色</strong>=量子风险：</span>
+              <span><span class="swatch" style="background:#64748b;"></span>无直接</span>
+              <span><span class="swatch" style="background:#d97706;"></span>仅经典</span>
+              <span><span class="swatch" style="background:#ea580c;"></span>1–4脆弱</span>
+              <span><span class="swatch" style="background:#dc2626;"></span>5–14脆弱</span>
+              <span><span class="swatch" style="background:#991b1b;"></span>≥15脆弱</span>
+            </div>
+          </div>
+          <div class="crumb-bar" id="drillCrumbs"></div>
+          <div class="drill-grid">
+            <div class="bubble-stage" id="bubbleStage"></div>
+            <div class="inspector-box" id="drillInspector"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:14px 16px;">
+          <div class="card-title">二、典型核心交易链路密码嵌入点（点击任意环节直达对应改造单元）</div>
+          <div class="tx-flow" id="txFlowContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">三、一级域/分组 × 代码架构职责层 分布热力图（点击任意行，联动上方下钻）</div>
+          <div class="card-sub">按包名与类名后缀自动归类 9 类技术职责，横纵结合看清业务与安全配置分布。</div>
+          <div class="table-wrap" id="heatmapWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">四、核心构建模块架构与依赖连线图（点击高亮上下游）</div>
+          <div class="card-sub"><span style="color:#2563eb;font-weight:700;">■ 蓝色连线</span> = 依赖下游，<span style="color:#dc2626;font-weight:700;">■ 红色连线</span> = 被上游依赖。</div>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+            <span class="pill pill-blue">点击模块查看归属域与 Top 5 代码包</span>
+            <button class="btn btn-sm" id="resetModGraphBtn" style="margin-left:auto;">重置模块高亮</button>
+          </div>
+          <div class="topo-wrap" id="modGraphSvgWrap"></div>
+          <div class="callout" id="modDetailBox" style="margin-top:10px;background:#f8fafc;"></div>
+        </div>
+
+        <div class="card" style="padding:14px 16px;">
+          <button class="drawer-toggle" id="reconcileDrawerBtn" type="button">
+            <span>五、附录核账：全仓原始文件精确对账与核心非 Java 载体证明（零噪音保障）</span>
+            <span class="drawer-arrow" style="font-size:12px;color:#2563eb;font-weight:600;">展开核查全仓文件对账明细 ▼</span>
+          </button>
+          <div class="drawer-body" id="reconcileDrawerBody">
+            <div class="grid-2">
+              <div>
+                <div class="card-title">全仓文件对账分布</div>
+                <div id="reconcileBarWrap" style="margin-bottom:14px;"></div>
+                <div class="bar-list" id="reconcileList"></div>
+              </div>
+              <div>
+                <div class="card-title">纳入分析的核心非 Java 载体</div>
+                <div class="table-wrap"><table><thead><tr><th>非 Java 资产类别</th><th>数量</th></tr></thead><tbody id="nonJavaTableBody"></tbody></table></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PROJECT VIEW 02 ==================== -->
+      <section class="view" id="v2">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">02｜评估流程、规则配置与标准依据</h1>
+            <p class="page-sub">统一对齐 NIST FIPS 203/204/205、NIST IR 8547、ETSI TR 104 016、NCCoE SP 1800-38B 与 J.P. Morgan 使能基线。</p>
+          </div>
+          <span class="pill pill-blue">规则配置驱动</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">七环底层逻辑主线与平台自动化覆盖范围</div>
+          <div class="pipeline">
+            <div class="pipe-step empirical"><div class="pipe-num">环 1 · 自动</div><div class="pipe-name">资产发现</div><div class="pipe-tag">SARIF + CBOM</div></div>
+            <div class="pipe-step empirical"><div class="pipe-num">环 2 · 自动</div><div class="pipe-name">依赖建模</div><div class="pipe-tag">ETSI 图组件</div></div>
+            <div class="pipe-step empirical"><div class="pipe-num">环 3 · 自动</div><div class="pipe-name">风险评估</div><div class="pipe-tag">三步分离定档</div></div>
+            <div class="pipe-step empirical"><div class="pipe-num">横向 · 自动</div><div class="pipe-name">敏捷性检测</div><div class="pipe-tag">反模式+列宽</div></div>
+            <div class="pipe-step empirical"><div class="pipe-num">AI · 可选</div><div class="pipe-name">语义增强</div><div class="pipe-tag">Qwen/DeepSeek</div></div>
+            <div class="pipe-step planned"><div class="pipe-num">环 5 · 规划</div><div class="pipe-name">四维验证</div><div class="pipe-tag">BIS 跃迁测试</div></div>
+            <div class="pipe-step planned"><div class="pipe-num">环 6 · 治理</div><div class="pipe-name">持续治理</div><div class="pipe-tag">盲区+CI门禁</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">规则配置总表</div>
+          <div class="tabs" data-tabgroup="rulesTabs">
+            <div class="tab active" data-target="rt1">表 A：密码识别与分类规则</div>
+            <div class="tab" data-target="rt2">表 B：风险分档与优先级规则</div>
+            <div class="tab" data-target="rt3">表 C：敏捷性反模式与尺寸规则</div>
+          </div>
+          <div class="tab-pane active" id="rt1"><div class="table-wrap"><table><thead><tr><th style="width:190px;">规则项</th><th>判定逻辑与标准</th><th style="width:240px;">标准依据来源</th><th style="width:240px;">在看板中的作用</th></tr></thead><tbody id="rulesDiscoveryBody"></tbody></table></div></div>
+          <div class="tab-pane" id="rt2"><div class="table-wrap"><table><thead><tr><th style="width:190px;">规则项</th><th>判定逻辑与标准</th><th style="width:240px;">标准依据来源</th><th style="width:240px;">在看板中的作用</th></tr></thead><tbody id="rulesRiskBody"></tbody></table></div></div>
+          <div class="tab-pane" id="rt3"><div class="table-wrap"><table><thead><tr><th style="width:190px;">规则项</th><th>判定逻辑与标准</th><th style="width:240px;">标准依据来源</th><th style="width:240px;">在看板中的作用</th></tr></thead><tbody id="rulesAgilityBody"></tbody></table></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">核心术语速查</div>
+          <div class="glossary-grid" id="glossaryGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PROJECT VIEW 03 ==================== -->
+      <section class="view" id="v3">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">03｜密码资产与风险总览（核心决策视图）</h1>
+            <p class="page-sub">由本次静态扫描与 AI/规则引擎动态推导的核心结论、指标关联公式与 2026–2035 路线图。</p>
+          </div>
+          <span class="pill pill-red" id="v3HighBadge"></span>
+        </div>
+
+        <div class="formula-strip" id="v3FormulaStrip"></div>
+        <div class="kpi-grid" id="v3Kpis"></div>
+        <div class="grid-3" id="v3ConclusionsGrid"></div>
+
+        <div class="card">
+          <div class="card-title">2026–2035 分阶段 PQC 迁移实施路线图</div>
+          <div class="rm-axis">
+            <div>迁移阶段与对应组件</div>
+            <div class="rm-years"><span>2026</span><span>2027</span><span>2028</span><span>2029</span><span>2030 (KEM线)</span><span>2031 (Sig线)</span><span>2033</span><span>2035 (全域)</span></div>
+          </div>
+          <div class="roadmap-grid" id="roadmapGrid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">独立图组件风险优先级排行（点击跳转详情）</div>
+            <div class="bar-list" id="gcPriorityBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">算法族与量子脆弱性分类（点击直达证据台账）</div>
+            <div class="card-sub"><span style="color:#dc2626;font-weight:700;">■ 红色</span> 为量子脆弱公钥/TLS 资产，<span style="color:#0ea5e9;font-weight:700;">■ 蓝色</span> 为经典对称/哈希。</div>
+            <div class="bar-list" id="algoFamilyBars"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">密码敏捷性反模式与数据库列宽约束（点击直达明细）</div>
+            <div class="bar-list" id="apDistBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">发现来源构成 & 内嵌密钥库只读审计</div>
+            <div class="donut-wrap" id="sourceDonutWrap" style="margin-bottom:14px;"></div>
+            <div class="callout callout-amber" id="keystoreAuditBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PROJECT VIEW 04 ==================== -->
+      <section class="view" id="v4">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">04｜架构依赖与迁移规划（架构汇总视角：分几批改、影响谁）</h1>
+            <p class="page-sub">全动态生成的 ETSI 三列依赖拓扑与独立改造单元（GC）清单，点击任意 GC 查看聚合模块与源码文件。</p>
+          </div>
+          <span class="pill pill-green" id="v4GraphBadge"></span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ETSI 密码圆心定向依赖拓扑图（点击中间任意 GC 组件高亮链路并查看聚合文件）</div>
+          <div class="card-sub">术语提示：<strong>EXT</strong> = 外部协同对端；<strong>GC</strong> = ETSI 图组件（可独立立项改造的最小密码单元）。</div>
+          <div class="topo-legend">
+            <span><span class="dot" style="background:#dc2626;"></span>P1 高风险</span>
+            <span><span class="dot" style="background:#d97706;"></span>P3/P4 中风险</span>
+            <span><span class="dot" style="background:#7c3aed;"></span>外部依赖</span>
+            <span><span class="dot" style="background:#059669;"></span>运行时底座</span>
+            <span style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;" id="topoEdgeFilters">
+              <button class="btn btn-primary btn-sm" data-ef="ALL">全部边</button>
+              <button class="btn btn-sm" data-ef="TRUST">信任边</button>
+              <button class="btn btn-sm" data-ef="SERVICE">服务边</button>
+              <button class="btn btn-sm" data-ef="DATA">数据边</button>
+              <button class="btn btn-sm" data-ef="ATTR">归因边</button>
+              <button class="btn btn-sm" id="resetTopoBtn">重置</button>
+            </span>
+          </div>
+          <div class="topo-wrap" id="topoSvgContainer"></div>
+          <div class="callout" id="topoContractBox" style="margin-top:10px;background:#f8fafc;"></div>
+        </div>
+
+        <div class="card">
+          <div class="tabs" data-tabgroup="v4Tabs">
+            <div class="tab active" data-target="v4t1">按独立图组件与迁移方案</div>
+            <div class="tab" data-target="v4t2">按一级域/分组（穿透关联）</div>
+            <div class="tab" data-target="v4t3">按安全/传输依赖库（使能基线）</div>
+          </div>
+          <div class="tab-pane active" id="v4t1"><div class="table-wrap"><table><thead><tr><th style="width:36px;"></th><th>优先级/档位</th><th>图组件</th><th>脆弱性与功能二分</th><th>HNDL</th><th>发现/脆弱/反模式</th><th>受影响域</th><th>建议迁移方式与期限</th></tr></thead><tbody id="gcTableBody"></tbody></table></div></div>
+          <div class="tab-pane" id="v4t2"><div class="table-wrap"><table><thead><tr><th>一级域/分组</th><th>入图资产 (Java/非Java)</th><th>子域数</th><th>直接密码发现</th><th>关联图组件（点击高亮拓扑）</th></tr></thead><tbody id="domainMatrixBody"></tbody></table></div></div>
+          <div class="tab-pane" id="v4t3">
+            <div class="filter-bar">
+              <input class="input" id="libSearch" placeholder="搜索依赖库坐标或安全职责..." />
+              <select class="select" id="libScopeFilter"><option value="ALL">全部作用域</option><option value="PROD">仅生产使用</option><option value="TEST">仅测试使用</option></select>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Maven/Gradle 坐标</th><th>版本</th><th>安全/传输职责</th><th>生产使用</th><th>涉及模块数</th></tr></thead><tbody id="libTableBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PROJECT VIEW 05 ==================== -->
+      <section class="view" id="v5">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">05｜源码证据台账与扫描盲区核查（审计底稿视角：证据在哪、缺什么）</h1>
+            <p class="page-sub">逐条还原每处发现的精确源码文件与行号（支持按编号、路径、算法、OID 检索），并列出待运维补齐的扫描盲区。</p>
+          </div>
+          <span class="pill pill-blue">SARIF v2.1.0 + CycloneDX 1.6</span>
+        </div>
+
+        <div class="card">
+          <div class="tabs" data-tabgroup="v5Tabs">
+            <div class="tab active" data-target="v5t1">密码资产证据台账</div>
+            <div class="tab" data-target="v5t2">敏捷性反模式与数据库列宽</div>
+            <div class="tab" data-target="v5t3">静态扫描盲区与运维核对表 (6 类)</div>
+          </div>
+
+          <div class="tab-pane active" id="v5t1">
+            <div class="filter-bar">
+              <input class="input" id="invSearch" placeholder="搜索编号(如 FIN-CFG-0001)、文件路径、算法、OID 或代码片段..." />
+              <select class="select" id="invGcFilter"><option value="ALL">全部图组件</option></select>
+              <select class="select" id="invQvFilter"><option value="ALL">全部脆弱性</option><option value="True">仅量子脆弱</option><option value="False">仅经典对称/哈希</option></select>
+              <select class="select" id="invSrcFilter"><option value="ALL">全部来源</option><option value="JAVA_SOURCE">Java 生产源码</option><option value="RUNTIME_CONFIG">生产运行配置</option><option value="KEYSTORE_JKS">内嵌密钥库</option></select>
+              <span id="invCountBadge" class="pill pill-gray"></span>
+            </div>
+            <div class="table-wrap"><table class="table-fixed"><colgroup><col style="width:13%;"><col style="width:17%;"><col style="width:9%;"><col style="width:13%;"><col style="width:24%;"><col style="width:24%;"></colgroup><thead><tr><th>编号 / 组件</th><th>算法族 & OID</th><th>脆弱性</th><th>域 & 归因层</th><th>源码 / 配置文件定位（精确行号）</th><th>代码 / 配置片段（点击展开）</th></tr></thead><tbody id="invTableBody"></tbody></table></div>
+          </div>
+
+          <div class="tab-pane" id="v5t2">
+            <div class="filter-bar">
+              <input class="input" id="apSearch" placeholder="搜索编号(如 AP-0001)、反模式编码、表名或文件..." />
+              <select class="select" id="apSevFilter"><option value="ALL">全部严重级别</option><option value="CRITICAL">CRITICAL (TLS 绕过)</option><option value="HIGH">HIGH (列宽/弱算法/密钥库)</option><option value="MEDIUM">MEDIUM (硬编码/固定参数)</option></select>
+              <span id="apCountBadge" class="pill pill-gray"></span>
+            </div>
+            <div class="table-wrap"><table class="table-fixed"><colgroup><col style="width:11%;"><col style="width:8%;"><col style="width:23%;"><col style="width:23%;"><col style="width:35%;"></colgroup><thead><tr><th>级别 / 编号</th><th>图组件</th><th>反模式编码</th><th>文件定位</th><th>风险说明与代码/表结构证据（点击展开）</th></tr></thead><tbody id="apTableBody"></tbody></table></div>
+          </div>
+
+          <div class="tab-pane" id="v5t3">
+            <div class="table-wrap"><table class="table-fixed"><colgroup><col style="width:8%;"><col style="width:15%;"><col style="width:39%;"><col style="width:12%;"><col style="width:12%;"><col style="width:14%;"></colgroup><thead><tr><th>编号</th><th>扫描盲区类别</th><th>待向运维 / 业务 / 供应商核对的具体问题</th><th>关联组件</th><th>责任方</th><th>未来预警平台对接位</th></tr></thead><tbody id="blindSpotTableBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="appToast"></div>
+
+  <script src="./js/api_client.js?v=3.1"></script>
+  <script src="./js/data_adapter.js?v=3.4"></script>
+  <script src="./js/view0_portfolio.js?v=3.7"></script>
+  <script src="./js/view0_projects.js?v=3.1"></script>
+  <script src="./js/view0_settings.js?v=3.7"></script>
+  <script src="./js/view1_system.js?v=3.1"></script>
+  <script src="./js/view2_rules.js?v=3.1"></script>
+  <script src="./js/view3_overview.js?v=3.1"></script>
+  <script src="./js/view4_graph.js?v=3.1"></script>
+  <script src="./js/view5_evidence.js?v=3.1"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      window.PqcApp.initApp();
+    });
+  </script>
+</body>
+</html>

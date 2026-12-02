@@ -1,0 +1,196 @@
+{
+  "schema_version": "2.2",
+  "description": "PQC Governance Platform 通用抗量子密码评估规则、术语表、默认迁移剧本与扫描盲区配置。",
+  "tx_bridge_steps": [
+    {
+      "step": "① 渠道接入（入站 HTTPS / 网关）",
+      "desc": "外部客户端发起 HTTPS 请求，经 Ingress / Tomcat 终止 TLS，验证服务器证书",
+      "primary_gc": "GC-01",
+      "badges": [{"text": "GC-01 入站 TLS & 证书", "style": "pill-red"}]
+    },
+    {
+      "step": "② 身份认证与授权（OAuth2 / JWT / 2FA）",
+      "desc": "签发或向外部 IdP 校验 JWT 数字签名，核验用户口令哈希与 2FA 令牌",
+      "primary_gc": "GC-02",
+      "badges": [{"text": "GC-02 JWT/JWKS", "style": "pill-red"}, {"text": "GC-06 口令/2FA", "style": "pill-amber"}]
+    },
+    {
+      "step": "③ 业务处理与外部接口调用",
+      "desc": "核心业务服务出站调用外部第三方 API、Webhook 或支付/征信通道",
+      "primary_gc": "GC-03",
+      "badges": [{"text": "GC-03 出站 HTTP/TLS", "style": "pill-red"}]
+    },
+    {
+      "step": "④ 数据落库、消息队列与归档加密",
+      "desc": "业务数据写入数据库、推送 Kafka/MQ、归档对象存储及应用层对称加密",
+      "primary_gc": "GC-04",
+      "badges": [{"text": "GC-04 DB/MQ/云传输", "style": "pill-red"}, {"text": "GC-05 对称加密", "style": "pill-amber"}]
+    }
+  ],
+  "roadmap_phases": [
+    {
+      "title": "阶段 1：立即止血与清理",
+      "subtitle": "修复 TLS 校验绕过 · 替换过期证书 · 清理弱配置",
+      "left_pct": 0,
+      "width_pct": 18,
+      "color": "#dc2626",
+      "bar_label": "2026–2027：修复TLS绕过、替换弱/过期JKS、清理遗留弱配置"
+    },
+    {
+      "title": "阶段 2：HNDL 密钥建立线",
+      "subtitle": "入站/出站/DB/MQ 传输通道与对称算法加固",
+      "left_pct": 12,
+      "width_pct": 44,
+      "color": "#2563eb",
+      "bar_label": "2027–2030：JDK 24/25 TLS 1.3 + X25519MLKEM768 + AES-GCM"
+    },
+    {
+      "title": "阶段 3：数字签名与信任链线",
+      "subtitle": "JWT/JWKS 签名 · 受限数据库列宽扩容",
+      "left_pct": 24,
+      "width_pct": 44,
+      "color": "#7c3aed",
+      "bar_label": "2028–2031：前置扩容列宽 + 托管 JWKSource + 双 JWKS/ML-DSA"
+    },
+    {
+      "title": "阶段 4：全域收尾与持续治理",
+      "subtitle": "口令常规周期 · 退出混合模式 · CI 门禁",
+      "left_pct": 60,
+      "width_pct": 40,
+      "color": "#059669",
+      "bar_label": "2032–2035：退出混合回退、全量四维验证与 CI 门禁常态化"
+    }
+  ],
+  "gc_playbooks": {
+    "GC-01": {
+      "bank_alias": "入站 HTTPS/TLS 网关与服务器证书",
+      "interop_contract": "互操作约定：TLS 1.2/1.3 密码套件协商 + X.509 服务器证书链",
+      "actions": "① 移除仓库内嵌/过期 JKS 与默认口令，接入外部 KMS/CA 自动化；② 服务端与 Ingress 强制 TLS 1.3 并优先启用 X25519MLKEM768 混合密钥交换；③ 2031 年前按客户端进度引入双证书或 ML-DSA 证书。",
+      "hybrid_exit": "全部核心客户端支持纯 ML-KEM/ML-DSA 且监管生效时退出混合；旧客户端短期不可升级时以边界 API 加密网关隔离。",
+      "conflict_note": "全域入口共享组件，受外部客户端互操作约束，须由平台层统一排期。"
+    },
+    "GC-02": {
+      "bank_alias": "身份认证与 JWT/OAuth2 令牌信任链",
+      "interop_contract": "互操作约定：OAuth2/OIDC JWT JWS 数字签名格式 + 外部 IdP JWKS 端点 + Token 列宽",
+      "actions": "① 前置扩容受限 Token/证书数据库列宽至 TEXT 或 >=8192；② 引入托管 JWKSource/KMS 替代默认临时密钥；③ 支持双 JWKS（RSA/EC + ML-DSA）并行验签。",
+      "hybrid_exit": "等待 IETF JOSE PQC 标准及外部 IdP 就绪后切换签发，过渡期严防 alg 降级攻击。",
+      "conflict_note": "利用外部 IdP 等待期先行完成数据库列宽扩容与托管密钥源改造。"
+    },
+    "GC-03": {
+      "bank_alias": "出站 HTTP/TLS 客户端与第三方对接通道",
+      "interop_contract": "互操作约定：出站 HTTPS/TLS Socket 工厂与 TrustStore 证书链校验",
+      "actions": "① 立即修复全信任 X509TrustManager / HostnameVerifier 绕过，外置化 TrustStore；② 依托 JDK 24/25 JSSE 在 HTTP 客户端启用 TLS 1.3 + X25519MLKEM768；③ 与第三方对接方对齐 PQC 路线图。",
+      "hybrid_exit": "外部对接方未升级前允许混合回退并登记残余风险；内部专线强制混合或纯 PQC 隧道。",
+      "conflict_note": "易出现高危证书校验绕过反模式，且受外部对端升级进度约束。"
+    },
+    "GC-04": {
+      "bank_alias": "数据库 / 消息队列 / 云存储长保密通道",
+      "interop_contract": "互操作约定：JDBC TLS + Kafka/MQ SSL + 对象存储 TLS 传输通道",
+      "actions": "在数据库 JDBC、消息队列与对象存储客户端强制 TLS 1.3 并启用混合 KEM；核验服务端与 Broker 对混合密钥交换的兼容。",
+      "hybrid_exit": "内部骨干与数据库双端升级完成后可直接切纯 PQC；遗留库节点采用 PQC 加密隧道封装。",
+      "conflict_note": "承载长期保密业务与归档数据（HNDL 暴露高），须与 DBA 及基础设施团队同步窗口。"
+    },
+    "GC-05": {
+      "bank_alias": "应用层对称加密与密钥派生",
+      "interop_contract": "互操作约定：应用层密文持久化格式、IV 长度与 KDF 派生参数",
+      "actions": "将 SHA-1/PBKDF2-SHA1 升级为 PBKDF2-SHA256/Argon2；解除固定 IV 与 ECB/CBC 耦合，迁移至 AES-256-GCM（12B 随机 IV + 版本前缀）并对历史密文平滑重加密。",
+      "hybrid_exit": "内部可控组件，双读单写平滑重加密完成后即可彻底禁用弱模式。",
+      "conflict_note": "无外部互操作冲突，属经典密码卫生与敏捷性重构项。"
+    },
+    "GC-06": {
+      "bank_alias": "用户口令哈希与双因素认证 (2FA/OTP)",
+      "interop_contract": "互操作约定：口令哈希前缀格式 + 2FA OTP 令牌存储列宽",
+      "actions": "保持抽象编码器接口稳定，默认采用强参数 BCrypt/Argon2；评估短令牌列宽在演进为签名令牌时的扩容需求。",
+      "hybrid_exit": "非公钥体制，不涉及 PQC 混合模式，按常规生命周期维护。",
+      "conflict_note": "接口稳定即可实现零业务侵入演进。"
+    },
+    "GC-07": {
+      "bank_alias": "遗留/休眠密码配置清理",
+      "interop_contract": "互操作约定：遗留安全框架静态配置或未激活弱算法声明",
+      "actions": "核验生产调用链确认无活跃调用后，清理配置文件中的弱算法（SHA1withDSA/MD5/DES/固定 IV）与废弃依赖。",
+      "hybrid_exit": "确认为休眠配置后直接清理即可消除审计隐患。",
+      "conflict_note": "无运行时业务中断风险，可作为快速速赢项清理。"
+    }
+  },
+  "blind_spots": [
+    {
+      "id": "BS-01",
+      "category": "生产网络与边界 TLS 实际配置",
+      "question": "生产环境 TLS 是否在外部负载均衡/API 网关（Nginx/ALB/F5/Envoy）终止？实际协商的 TLS 版本与密码套件分布如何？",
+      "gcs": "GC-01, GC-03",
+      "owner": "网络与安全运维",
+      "alert_interface": "可对接流量探针 / WAF TLS 指纹日志"
+    },
+    {
+      "id": "BS-02",
+      "category": "生产证书、PKI 与 HSM/KMS",
+      "question": "生产环境是否已替换仓库内嵌测试密钥库？私钥是否托管于物理 HSM/云 KMS？HSM 固件何时支持 FIPS 203/204？",
+      "gcs": "GC-01, GC-02",
+      "owner": "PKI / 密码基础设施团队",
+      "alert_interface": "可对接证书生命周期管理（CLM）与到期告警"
+    },
+    {
+      "id": "BS-03",
+      "category": "运行时容器与 JCE Provider",
+      "question": "生产容器实际运行的 JDK 精确小版本、JVM 启动参数（如 jdk.tls.namedGroups）及 java.security Provider 优先级是什么？",
+      "gcs": "全部组件",
+      "owner": "云原生平台 / SRE",
+      "alert_interface": "可对接运行时资产探针 / EDR 基线核查"
+    },
+    {
+      "id": "BS-04",
+      "category": "业务数据合规保质期 (X)",
+      "question": "核心客户、合同、账务与支付数据在所在辖区的法定保密年限 X 分别是多少年？",
+      "gcs": "GC-01, GC-04",
+      "owner": "合规与数据治理部门",
+      "alert_interface": "用于动态校准 Mosca 不等式 (X + Y > Z) 预警阈值"
+    },
+    {
+      "id": "BS-05",
+      "category": "数据库静态加密 (TDE) 与备份",
+      "question": "数据库与对象存储是否启用静态加密（TDE/SSE-KMS）？长期归档备份的密钥轮换与解密策略如何？",
+      "gcs": "GC-04",
+      "owner": "DBA / 存储团队",
+      "alert_interface": "可对接云配置合规扫描（CSPM）"
+    },
+    {
+      "id": "BS-06",
+      "category": "第三方外部系统 PQC 路线图",
+      "question": "外部 OIDC IdP、合作机构与 Webhook 对接方的 PQC 支持时间表与混合模式要求是什么？",
+      "gcs": "GC-02, GC-03",
+      "owner": "采购 / 第三方风险管理",
+      "alert_interface": "可对接供应链风险与标准进展情报订阅"
+    }
+  ],
+  "rules_config": {
+    "discovery_rules": [
+      {"rule": "5 大标准密码原语族 × 4 类资产载体", "logic": "严格正交划分为：① 密钥建立(2030线)、② 数字签名(2031线)、③ 对称加密、④ 杂凑与 MAC、⑤ KDF 与随机数；载体区分 algorithm / protocol / certificate / related-crypto-material", "source": "NIST IR 8547 §2.2 & EO 14412 & CycloneDX 1.6 CBOM", "usage": "作为全平台跨项目汇总、图表统计与合规汇报的永久统一分类基线"},
+      {"rule": "公钥 vs 对称/哈希替换边界（含国密）", "logic": "RSA/DH/DSA/ECDH/ECDSA/EdDSA/SM2 列为量子脆弱替换对象；AES/SM4/SHA/SM3/KDF 仅核查强度（>=128/256位）与弱模式", "source": "NIST IR 8547 (2.2.2 节) & FIPS 203/204/205 (2.2.1 节)", "usage": "精确划分量子脆弱与经典抗量子密码资产"},
+      {"rule": "密码资产 vs 受保护资产二分", "logic": "区分执行密码运算的资产（算法/密钥库/TLS端点）与被保护对象（证书/JWT/业务数据）", "source": "ETSI TR 104 016 (5.2.1 节)", "usage": "指导 CBOM 资产角色打标与双向追溯"},
+      {"rule": "跨工具标准标识与双格式输出", "logic": "算法映射 ISO/IANA OID；代码位置输出 SARIF v2.1.0，资产清单输出 CycloneDX 1.6 CBOM", "source": "NCCoE SP 1800-38B (5.2.3 & 6.2.4 表 6.4)", "usage": "确保每条结论可精确回溯至文件路径与代码行号"},
+      {"rule": "三层归因与使能基线", "logic": "按“业务自研代码 / 应用框架 / 基础库与运行时”三层归因，并行核查 JDK/TLS 1.3 基线", "source": "J.P. Morgan 案例 (6.5.3 & 6.5.4 节)", "usage": "评估 JDK 原生 PQC 能力与修复责任人"},
+      {"rule": "覆盖面与扫描盲区显式声明", "logic": "全仓文件精确对账并剥离测试/文档噪音，未知运行态一律标 UNKNOWN_STATIC", "source": "CISA 战略 (5.2.2) & 清单四层面 (5.2.5 表 5.4)", "usage": "杜绝“把未扫描当不脆弱”与测试代码污染生产评估"}
+    ],
+    "risk_rules": [
+      {"rule": "三步分离原则（绝不混用）", "logic": "① 脆弱性二值判定（筛候选集）→ ② 绝对风险分档（绑期限）→ ③ 档内优先级排序（排先后）", "source": "手册 5.4.8 节", "usage": "贯穿页面 03 总览与页面 04 风险矩阵的底层计算顺序"},
+      {"rule": "密钥建立 vs 数字签名分线", "logic": "密钥建立受“先存后解 (HNDL)”威胁对齐 2030 节点；数字签名受认证/信任链周期约束对齐 2031 节点", "source": "美国第 14412 号行政令 (2.3.3) & NIST IR 8547 表 2.1", "usage": "区分 HNDL 传输通道与数字签名迁移时间线"},
+      {"rule": "欧盟三因子绝对定档", "logic": "综合“量子弱点 × 业务受损影响 × 迁移工作量”，定为 HIGH / MEDIUM / LOW 三档", "source": "欧盟协调实施路线图 / 荷兰手册 (5.4.6 表 5.9)", "usage": "生成各图组件的欧盟风险档位与期限约束"},
+      {"rule": "改良版 SEC PQFIF 四维排序", "logic": "修正 6.6.4 节冲突：紧急度 = 0.55×关键性 + 0.45×HNDL时间线；复杂度用于定迁移方式而非降级", "source": "SEC PQFIF (6.6.4 表 6.11) & 5.8.4 节", "usage": "输出 P1~P4 优先级排序与紧急度得分"},
+      {"rule": "ETSI 图组件与四类有向边", "logic": "围绕密码资产追依赖，标注服务/数据/信任/归因四类边，切分独立图组件并执行环路检测", "source": "ETSI TR 104 016 (5.3.1~5.3.4 节 & 图 5.9)", "usage": "构建定向依赖拓扑图并验证无循环依赖"}
+    ],
+    "agility_rules": [
+      {"rule": "编程层密码敏捷性反模式", "logic": "自动检测硬编码算法字符串、固定参数/IV、弱经典算法 (SHA-1/MD5/DES/DSA)、TLS 证书校验绕过", "source": "J.P. Morgan 反模式判据 (6.5.5 节) & NIST CSWP 39", "usage": "定位阻碍平滑替换的代码坏味道与高危绕过"},
+      {"rule": "PQC 大尺寸材料列宽约束", "logic": "ML-DSA 签名原始 2,420~4,627 B（Base64 约 3.3~6.2 KB），核查数据库密钥/令牌/证书列宽 <4096 的截断风险", "source": "NIST CSWP 39 (5.6.2 节尺寸开销) & BIS 跃迁 (6.3 节)", "usage": "提前暴露数据库 Schema 列宽截断隐患"},
+      {"rule": "AI 语义复核与休眠判定", "logic": "结合开源大模型（DeepSeek/Qwen）或规则上下文核验配置/源码发现，区分活跃风险与休眠配置", "source": "专家复核纪律 & 5.2.5 可追溯性要求", "usage": "降低静态扫描误报率，避免休眠配置干扰排期"},
+      {"rule": "四级成熟度定性核对", "logic": "参照 CSWP 39 正式版四级（部分措施/风险导向/可重复/动态调整）做定性特征比对", "source": "NIST CSWP 39 正式版 (5.6.8 表 5.15)", "usage": "评估目标系统当前密码敏捷性成熟度"}
+    ],
+    "glossary": [
+      {"term": "图组件 (Graph Component, GC)", "desc": "ETSI TR 104 016 定义的最小独立迁移规划单元。同一组件内的密码文件、配置、库和表存在强依赖，须成组规划迁移。"},
+      {"term": "先存后解 (HNDL)", "desc": "攻击者今天截获并存储加密通信/数据，待未来量子计算机建成后再解密。因此保护长期保密数据的 TLS/数据库通道最紧迫（2030 节点）。"},
+      {"term": "CBOM & SARIF", "desc": "NCCoE 示范项目确立的双标准输出格式：CBOM（密码物料清单）记录有哪些密码资产，SARIF 记录每处代码发现的精确文件与行号证据。"},
+      {"term": "使能改造 (Enabling)", "desc": "摩根大通案例提出的前置基础升级（如升级 JDK 至 24/25、启用 TLS 1.3），为 PQC 算法提供底层运行时支撑。"},
+      {"term": "休眠配置风险 (Latent)", "desc": "配置文件中存在脆弱算法，但经代码核验生产逻辑并未调用，按清理项处置而不误判为活跃高危。"},
+      {"term": "扫描盲区 (UNKNOWN_STATIC)", "desc": "纯源码静态扫描必然看不到的运行态信息（如生产网关 TLS 套件、物理 HSM 型号、业务数据法定保质期 X），须显式声明并交运维/业务核对。"}
+    ]
+  }
+}

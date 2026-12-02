@@ -1,0 +1,26 @@
+# Runtime database, API keys, uploads & per-project generated artifacts (NEVER commit!)
+storage/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Packaging archives (keep tiny 6KB sample_bank_demo.zip for quick testing)
+*.zip
+!sample_bank_demo.zip
+
+# IDE & OS metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
